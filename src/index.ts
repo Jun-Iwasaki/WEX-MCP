@@ -123,9 +123,13 @@ server.registerTool(
       params.set("v:project", project ?? "demo");
       params.set("query", query);
       params.set("v:xml", "1");
-      params.set("num", String(limit));
       if (calculatedStart !== undefined) {
-        params.set("start", String(calculatedStart));
+        // query-meta.exe は start/page パラメータを無視する。
+        // ページ送りは v:state=root|root-<開始位置>-<件数>|0 で行う（num は指定しない。
+        // num は取得上限(既定200)として働くため、指定すると範囲外になる）。
+        params.set("v:state", `root|root-${calculatedStart}-${limit}|0`);
+      } else {
+        params.set("num", String(limit));
       }
       if (sources) {
         params.set("sources", sources);

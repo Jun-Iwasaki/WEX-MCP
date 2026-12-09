@@ -194,7 +194,7 @@ AI クライアントに自然言語で依頼します。
 **ヒント**
 
 - 検索対象に絞り込みたいときは、先に `list_collections` でコレクション名を確認し、`sources` に渡します。
-- 結果が多いときは `num`（最大200）と `page` で分割取得します。
+- 結果が多いときは `num`（最大200）と `page` で分割取得します。ただし WEX プロジェクトの取得上限（既定 200 件）を超える位置は取得できません（`start` + 件数 ≤ 取得上限）。上限は WEX 側のプロジェクト設定で変更できます。
 - `search` の既定プロジェクトは `demo` です。別プロジェクトは `project` で指定します。
 
 ## 7. トラブルシューティング
@@ -233,7 +233,7 @@ WEX FC の REST API（CGI）を MCP ツールとして公開し、AI エージ�
 
 ### 8.3 特徴
 
-1. **豊富な検索パラメータ**：`project`（既定 `demo`）、`sources`、`num`（最大 200）、`page`（1始まり→内部で `start` に変換）
+1. **豊富な検索パラメータ**：`project`（既定 `demo`）、`sources`、`num`（最大 200）、`page`（1始まり→内部で `start` に変換し、`v:state` でページ送り）
 2. **ブラウザ非依存の XML パース**：`DOMParser` を使わず `node-html-parser`（CSS セレクタ対応）を使用
 3. **重複排除と厳格なスライス**：ID/URL で一意化し、クライアント側で `num` 件に切り詰め
 4. **一発 200 OK の認証**：302 リダイレクトを避けるため、検索系はコロン区切り（`v:project`, `v:username`, `v:password`, `v:xml=1`）で送信
@@ -304,11 +304,18 @@ HTTP メソッドは常に **GET**、`Accept: text/xml,application/xml,*/*`。�
 | `query` | string | ✔ | — | 検索キーワード |
 | `project` | string | | `demo` | 検索対象プロジェクト名 |
 | `sources` | string | | 全コレクション | コレクション名。複数はスペース区切り（例: `"Box demo_notes"`） |
-| `num` | integer (1〜200) | | `10` | 取得件数 |
+| `num` | integer (1〜200) | | `10` | 取得件数（`page` / `start` 指定時は 1 ページあたりの件数） |
 | `page` | integer (≥1) | | — | ページ番号。指定時は `start = (page - 1) * num` |
 | `start` | integer (≥0) | | — | 開始位置（0始まり）。`page` 指定時は `page` が優先 |
 
-**送信パラメータ（検索 API）**：`v:project`, `query`, `v:xml=1`, `num`, `start`（算出された場合のみ）, `sources` と `v:sources`（`sources` 指定時、両方に同値）
+**送信パラメータ（検索 API）**：`v:project`, `query`, `v:xml=1`, `sources` と `v:sources`（`sources` 指定時、両方に同値）、および次のいずれか
+
+- `page` / `start` 未指定：`num`
+- `page` / `start` 指定：`v:state=root|root-<開始位置>-<件数>|0`（`num` は送らない）
+
+> **ページ送りの仕様**：`query-meta.exe` は `start` / `page` パラメータを無視するため、`v:state` で開始位置と件数を指定します。`num` は WEX 側で「取得上限」として働くため、ページ送り時は送りません（併用すると範囲外になり 0 件になります）。
+>
+> **取得上限**：WEX プロジェクトの既定では先頭 200 件（rank 0〜199）までで、`start` がそれ以上だと空になります。この上限は WEX 側のプロジェクト設定で変更できます。変更後も、`search` の入力 `num`（`MAX_RESULTS` = 200）は 1 回の取得件数の上限であり、変わりません。
 
 **処理**
 
