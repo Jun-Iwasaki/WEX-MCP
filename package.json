@@ -1,0 +1,25 @@
+{
+  "name": "wex-mcp",
+  "version": "0.1.0",
+  "description": "Watson Explorer Foundation Edition (WEX) MCP サーバー",
+  "main": "build/index.js",
+  "scripts": {
+    "build": "tsc && node -e \"import('node:fs').then(fs => fs.chmodSync('build/index.js', 0o755))\""
+  },
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
+    "node-html-parser": "^9.0.16",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "~5.9.3"
+  },
+  "bin": {
+    "wex-mcp": "./build/index.js"
+  },
+  "files": [
+    "build"
+  ]
+}

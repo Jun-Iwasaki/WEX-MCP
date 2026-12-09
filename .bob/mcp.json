@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "wex": {
+      "command": "node",
+      "args": ["${workspaceFolder}/build/index.js"],
+      "env": {
+        "WEX_FC_URL": "${env:WEX_FC_URL}",
+        "WEX_FC_USERNAME": "${env:WEX_FC_USERNAME}",
+        "WEX_FC_PASSWORD": "${env:WEX_FC_PASSWORD}"
+      }
+    }
+  }
+}
